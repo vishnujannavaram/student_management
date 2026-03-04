@@ -1,47 +1,33 @@
 <?php
+session_start();
 include "config.php";
 
-if(isset($_POST['submit'])){
+if(isset($_POST['register'])){
 
     $name = $_POST['name'];
     $email = $_POST['email'];
     $password = password_hash($_POST['password'], PASSWORD_DEFAULT);
-    $role = $_POST['role'];
+    $otp = rand(100000,999999);
 
-    $sql = "INSERT INTO users (name, email, password, role_id) 
-            VALUES ('$name', '$email', '$password', '$role')";
+    $check = mysqli_query($conn,"SELECT * FROM users WHERE email='$email'");
+    if(mysqli_num_rows($check) > 0){
+        echo "Email already exists";
+    }else{
 
-    if(mysqli_query($conn, $sql)){
-        echo "Registration Successful!";
-    } else {
-        echo "Error: " . mysqli_error($conn);
+        mysqli_query($conn,"INSERT INTO users(name,email,password,otp)
+        VALUES('$name','$email','$password','$otp')");
+
+        $_SESSION['email'] = $email;
+
+        echo "Your OTP is: $otp <br>";  // For testing
+        echo "<a href='verify.php'>Verify Now</a>";
     }
 }
 ?>
 
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Register</title>
-</head>
-<body>
-
-<h2>User Registration</h2>
-
 <form method="POST">
-    Name: <input type="text" name="name" required><br><br>
-    Email: <input type="email" name="email" required><br><br>
-    Password: <input type="password" name="password" required><br><br>
-
-    Role:
-    <select name="role">
-        <option value="1">Admin</option>
-        <option value="2">User</option>
-    </select>
-    <br><br>
-
-    <button type="submit" name="submit">Register</button>
+<input type="text" name="name" placeholder="Name" required><br>
+<input type="email" name="email" placeholder="Email" required><br>
+<input type="password" name="password" placeholder="Password" required><br>
+<button name="register">Register</button>
 </form>
-
-</body>
-</html>
